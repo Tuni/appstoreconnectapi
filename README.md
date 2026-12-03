@@ -63,3 +63,25 @@ python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
 Tests simulate API responses and require no credentials or Apple network access.
+
+### App Asset Library (screenshots)
+
+The `feature/app-asset-library` branch adds library image/placement methods on
+`Api`: `read_app_asset_library`, `list_app_asset_library_ref_data`,
+`list_app_asset_library_images`, `create_app_asset_library_image`,
+`read_app_asset_library_image`, `commit_app_asset_library_image`,
+`list_app_asset_library_placements`, `create_app_asset_library_placement`,
+`delete_app_asset_library_placement`, and `order_app_asset_library_placements`.
+
+These methods return JSON:API **resource dictionaries** (collection methods
+return iterators), rather than the legacy Resource classes. Images belong to
+an app library; placements explicitly link them to an App Store version
+localization. Upload the returned byte ranges and wait for processing before
+placing an image. The commit sends `uploaded: true` without the deprecated
+screenshot checksum. No binary upload or image deletion is performed by these
+wrapper methods. Deleting a placement leaves its shared library image intact.
+
+Discover valid placement groups/spec IDs and limits at runtime from ref data.
+Do not substitute a new enum into the deprecated screenshot set APIs to support
+Duo. Pagination is followed only on the ASC API host to avoid forwarding JWTs to
+an unexpected destination.

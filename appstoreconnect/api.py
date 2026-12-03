@@ -11,6 +11,7 @@ import json
 from enum import Enum
 
 from resources import *
+from asset_library import AssetLibraryMixin
 from __version__ import __version__ as version
 
 ALGORITHM = 'ES256'
@@ -32,7 +33,7 @@ class APIError(Exception):
 		super().__init__(error_string)
 
 
-class Api:
+class Api(AssetLibraryMixin):
 
 	def __init__(self, key_id, key_file, issuer_id, submit_stats=False):
 		self._token = None
