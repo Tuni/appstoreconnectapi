@@ -61,6 +61,17 @@ class AssetLibraryMixin:
             'type': 'appAssetLibraryImages', 'id': str(image_id),
             'attributes': {'uploaded': True}}})['data']
 
+    def read_app_asset_library_localization_version(self, localization_id):
+        payload = self._library_call('/v1/appStoreVersionLocalizations/' + _id(localization_id)
+                                     + '?include=appStoreVersion')
+        version_id = payload['data'].get('relationships', {}).get('appStoreVersion', {}).get('data', {}).get('id')
+        if not version_id:
+            raise ValueError('Missing parent App Store version for localization')
+        for item in payload.get('included', []):
+            if item.get('type') == 'appStoreVersions' and item['id'] == version_id:
+                return item
+        return self._library_call('/v1/appStoreVersions/' + _id(version_id))['data']
+
     def list_app_asset_library_placements(self, localization_id, placement_group=None):
         return self._library_list('/v1/appStoreVersionLocalizations/' + _id(localization_id) + '/placements',
                                   {'filter[placementGroup]': placement_group,

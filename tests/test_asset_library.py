@@ -37,6 +37,21 @@ class AssetLibraryTests(unittest.TestCase):
             'image': {'data': {'type': 'appAssetLibraryImages', 'id': 'image'}},
             'appStoreVersionLocalization': {'data': {'type': 'appStoreVersionLocalizations', 'id': 'loc'}}})
 
+    def test_parent_version_is_read_from_exact_localization(self):
+        version = {'id': 'version', 'type': 'appStoreVersions',
+                   'attributes': {'appStoreState': 'PREPARE_FOR_SUBMISSION'}}
+        self.api._api_call.return_value = {
+            'data': {'relationships': {'appStoreVersion': {'data': {'id': 'version'}}}},
+            'included': [version]}
+        self.assertEqual(self.api.read_app_asset_library_localization_version('loc'), version)
+        self.assertEqual(self.api._api_call.call_args.args[0],
+                         BASE_API + '/v1/appStoreVersionLocalizations/loc?include=appStoreVersion')
+
+    def test_missing_parent_link_fails_closed(self):
+        self.api._api_call.return_value = {'data': {'relationships': {}}}
+        with self.assertRaisesRegex(ValueError, 'Missing parent'):
+            self.api.read_app_asset_library_localization_version('loc')
+
     def test_order_request_is_per_group_and_localization(self):
         self.api.order_app_asset_library_placements('loc', 'group', ['second', 'first'])
         url, method, payload = self.api._api_call.call_args.args
